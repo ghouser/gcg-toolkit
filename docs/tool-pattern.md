@@ -62,7 +62,7 @@ Every tool follows these for any file it writes, so models stay consistent acros
 - **Missing vs. empty.** Absent data is never a stand-in such as `""`, `0` or `"-"`. In published files (the catalog export other apps read), a field that is absent or does not apply is omitted, never `null`. Lists are `[]` when empty.
 - **Normalize text at the boundary:** strip zero-width characters (e.g. U+200B), collapse whitespace, remove `\r`.
 - **No derived state that goes stale.** Don't store values that change with the clock (e.g. "is this set released?"); store the inputs (release date) and compute at read time.
-- **Deterministic files.** Sorted keys, stable list ordering, written atomically (temp file then rename), so re-runs produce clean diffs.
+- **Deterministic files.** Sorted keys, stable list ordering, written atomically (temp file flushed to disk, then renamed, then the folder flushed), so re-runs produce clean diffs.
 
 ## Data layers (how the datasets fit together)
 Datasets are kept apart by who owns them, where they come from and how often they change, and **joined by card number** (or printing id, for data about one printing), like tables in a database:
