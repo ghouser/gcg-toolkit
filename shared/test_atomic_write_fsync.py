@@ -24,6 +24,12 @@ def record_steps(monkeypatch: pytest.MonkeyPatch, folder: Path, fail_on: str | N
         what = "fsync folder" if stat.S_ISDIR(mode) else "fsync file"
         if stat.S_ISDIR(mode):
             assert os.path.samestat(os.fstat(fd), folder.stat())  # the folder holding the target
+        else:
+            (tmp,) = folder.glob(".tmp-*")  # the one temp file beside the target is what gets flushed ...
+            assert os.path.samestat(os.fstat(fd), tmp.stat())
+            assert (
+                tmp.read_text(encoding="utf-8") == "new content"
+            )  # ... and already holds everything (flushed from Python)
         steps.append(what)
         if what == fail_on:
             raise OSError("disk trouble")
