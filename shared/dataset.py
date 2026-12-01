@@ -78,6 +78,14 @@ def snapshot_key(when: datetime) -> str:
     return when.astimezone(UTC).strftime("%Y-%m-%dT%H%M%SZ")
 
 
+def _fsync_folder(folder: Path) -> None:
+    fd = os.open(folder, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def write_atomic(path: Path, text: str) -> None:
     refuse_real_data_write(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -85,7 +93,10 @@ def write_atomic(path: Path, text: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
+            f.flush()
+            os.fsync(f.fileno())  # the bytes reach the disk before the rename publishes them
         os.replace(tmp, path)
+        _fsync_folder(path.parent)  # then the rename itself reaches the disk
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise

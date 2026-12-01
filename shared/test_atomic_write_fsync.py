@@ -77,5 +77,7 @@ def test_a_failed_folder_flush_reaches_the_caller_after_the_target_holds_the_new
     with pytest.raises(OSError, match="disk trouble"):
         write_atomic(target, "new content")
     assert steps == ["fsync file", "rename", "fsync folder"]
-    assert target.read_text(encoding="utf-8") == "new content"  # the rename had happened: whole new content, never partial
+    assert (
+        target.read_text(encoding="utf-8") == "new content"
+    )  # the rename had happened: whole new content, never partial
     assert [p.name for p in tmp_path.iterdir()] == ["data.json"]
