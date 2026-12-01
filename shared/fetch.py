@@ -4,7 +4,7 @@
 - Waits `min_interval_s` between real network requests (cache hits are free and never wait).
 - Caches successful responses on disk under `cache_dir/<cache_key>`; a cached key is never re-fetched unless `force=True`.
 - Retries transient failures (429, 5xx, connection errors) with exponential backoff, then raises `FetchError`.
-- Cache writes are atomic (temp file, then rename), and refused inside the real `~/.gcg` while tests run (`shared/dataset.py`).
+- Cache writes are atomic and flushed (temp file flushed to disk, renamed, then its folder flushed), and refused inside the real `~/.gcg` while tests run (`shared/dataset.py`).
 """
 
 from __future__ import annotations
